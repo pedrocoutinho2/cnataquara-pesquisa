@@ -16,7 +16,7 @@
   --red:#E6143C; --redDark:#A30E2A; --redSolid:#E6143C; --blue:#19408B; --blueSolid:#19408B;
   --ink:#1A1A1A; --gray:#5A5A5A; --line:#E4E4E7; --lineStrong:#D4D4D8; --surface:#F7F7F9; --white:#FFFFFF;
   --pastelRed:#FDECEF; --pastelBlue:#EAF0FA; --npsLow:#F3B7C3; --npsMid:#D4D4D8; --npsHigh:#AFC2E4;
-  --onSolid:#FFFFFF; --focus:#19408B; --hero:#E6143C; --heroChip:#A30E2A; --heroInk:#FFFFFF;
+  --onSolid:#FFFFFF; --logo:#E91D3C; --focus:#19408B; --hero:#E6143C; --heroChip:#A30E2A; --heroInk:#FFFFFF;
   --display:Poppins,system-ui,sans-serif; --body:Inter,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
@@ -24,7 +24,7 @@
     --surface:#121419; --white:#1B1E25; --ink:#E9EAEE; --gray:#AEB3BD; --line:#2E333D; --lineStrong:#3A404B;
     --blue:#7AA2F7; --blueSolid:#2F5FC4; --redSolid:#D41A42; --red:#FF6B86; --redDark:#FF8FA3;
     --pastelBlue:#1C2944; --pastelRed:#3A1822; --npsLow:#6B2A3A; --npsMid:#3A404B; --npsHigh:#2F4A7A;
-    --focus:#7AA2F7; --hero:#D41A42; --heroChip:#8E0F2B;
+    --logo:#FFFFFF; --focus:#7AA2F7; --hero:#D41A42; --heroChip:#8E0F2B;
   }
 }
 *{box-sizing:border-box}
@@ -148,6 +148,14 @@ input.erro,textarea.erro{border:2px solid var(--red);background:var(--pastelRed)
 .fechar{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;margin-right:-10px}
 .load{flex-grow:1;display:flex;align-items:center;justify-content:center;padding:40px;color:var(--gray);font-size:15px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:12px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.marca{display:inline-flex;align-items:center;color:var(--logo)}
+.marca svg{display:block;height:28px;width:auto}
+.marca.mini svg{height:15px}
+.topo{padding:18px 24px 14px;display:flex;align-items:center;justify-content:space-between;background:var(--white)}
+.obs{display:flex;flex-direction:column;gap:8px}
+.obs textarea{height:90px}
+.obs label{font-size:15px;font-weight:600}
+.obs .aj{font-size:13px;color:var(--gray)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -160,6 +168,7 @@ const UNIDADES = {
   taquara: { nome: 'Taquara', controlador: 'Instituto de Educação e Idiomas Taquara LTDA', email: 'taquara@cna.com.br' }
 };
 const UNIDADE_PADRAO = 'taquara';
+const LOGO_CNA = '<svg viewBox="0 0 445.74 118.9" fill="currentColor" role="img" aria-label="CNA"><path d="M410.66,93.03c-.24-.38-.66-.61-1.12-.61h-78.73c-.45,0-.87.24-1.11.61l-16.19,25.87h12.2c1.12,0,2.14-.56,2.74-1.51l9.41-14.97,64.18-.06,9.6,15.04c.6.94,1.62,1.49,2.73,1.49h12.66l-16.37-25.86Z"/><path d="M445.23,113.91L373.78,2.67c-.6-.93-1.62-1.49-2.72-1.49s-2.09.54-2.69,1.44l-74.73,111.24c-.67,1-.73,2.27-.17,3.33.56,1.07,1.66,1.72,2.86,1.72h10.58l62.48-97.69c.52-.81,1.71-.81,2.23.02l62.04,97.68h8.84c1.19,0,2.27-.65,2.84-1.69.57-1.04.53-2.31-.12-3.3Z"/><path fill-rule="evenodd" d="M405.43,84.81l-33.84-53.25c-.52-.82-1.71-.82-2.23,0l-34.35,53.25c-.57.88.06,2.04,1.11,2.04h68.19c1.04,0,1.68-1.15,1.11-2.03ZM383.12,74.56h-25.05c-1.23,0-1.98-1.34-1.33-2.38l12.19-19.79c.6-.98,2.02-1,2.64-.03l12.86,19.79c.67,1.04-.07,2.41-1.32,2.41Z"/><path d="M277.46.49h-8.73v92.88c0,1.17-1.28,1.92-2.3,1.32l-102.82-59.99c-1.02-.6-2.3.14-2.3,1.32v82.36l8.8.02c1.99,0,3.61-1.62,3.61-3.6v-58.7l101.9,60.59c1.37.82,3.2.6,4.34-.5.72-.69,1.11-1.61,1.11-2.6V4.11c0-1.99-1.62-3.61-3.61-3.61Z"/><path d="M155.77,26.38c0-1.18,1.28-1.92,2.3-1.32l102.82,59.99c1.02.59,2.3-.14,2.3-1.32V.49h-8.98c-1.99,0-3.61,1.62-3.61,3.61v58.76L149.08,2.69c-.56-.33-1.2-.51-1.84-.51-1.99,0-3.61,1.62-3.61,3.61v108.76c0,2.34,1.6,3.81,4.17,3.81l7.98.02V26.38Z"/><path d="M62.14,104.42c-27.11,0-49.16-20.48-49.16-45.64S35.03,13.15,62.14,13.15h66.16v-7.79c0-2.96-2.4-5.36-5.36-5.36h-60.56C27.98,0,0,26.39,0,58.85s27.98,58.86,62.38,58.86h60.56c2.96,0,5.36-2.4,5.36-5.36v-7.93H62.14Z"/><path d="M62.38,32.14h60.56c2.96,0,5.36-2.41,5.36-5.36v-8.08H62.14c-24.05,0-43.62,17.98-43.62,40.08s19.57,40.09,43.62,40.09h66.16v-7.93c0-2.96-2.4-5.36-5.36-5.36h-60.56c-16.68,0-30.24-11.99-30.24-26.73s13.56-26.72,30.24-26.72Z"/></svg>';
 const API = 'https://gpnwmsnayrqjcmhqrtpx.supabase.co/functions/v1/';
 const CHAVE_LOCAL = 'cna-pesq-v1';
 const ESCALA = [[5,'Excelente'],[4,'Muito bom'],[3,'Bom'],[2,'Regular'],[1,'Ruim']];
@@ -250,7 +259,7 @@ function proxima(){ const seq = sequencia(); const i = seq.indexOf(S.tela);
 // ---------------------------------------------------------------- componentes
 function cab(rotulo, pct){
   return '<div class="bar"><div class="row"><button class="voltar" data-a="voltar" aria-label="Voltar">' + SVG_VOLTAR + '</button>' +
-    '<div class="passo">' + esc(rotulo) + '</div><div style="width:34px"></div></div>' +
+    '<div class="passo">' + esc(rotulo) + '</div><span class="marca mini" aria-hidden="true">' + LOGO_CNA + '</span></div>' +
     (pct == null ? '' : '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div style="width:' + pct + '%"></div></div>') + '</div>';
 }
 function pct(){ const seq = sequencia(); const i = seq.indexOf(S.tela); return Math.max(4, Math.round(((i < 0 ? seq.length : i) + 1) / (seq.length + 1) * 100)); }
@@ -268,6 +277,10 @@ function q(id, enun, controle, dica){
   return '<div class="q" id="q-' + id + '"><div class="enun" id="e-' + id + '">' + esc(enun) + '</div>' + (dica ? '<div class="dica">' + esc(dica) + '</div>' : '') +
     controle + '<span class="falta-msg">Responda esta pergunta.</span></div>';
 }
+function obs(id, valor){
+  return '<div class="obs"><label for="obs">Quer comentar algo sobre esta parte? <span style="font-weight:400;color:var(--gray)">(opcional)</span></label>' +
+    '<textarea id="obs" data-obs="' + id + '" maxlength="1000" placeholder="Escreva aqui, se quiser">' + esc(valor || '') + '</textarea></div>';
+}
 function acoes(rotulo, nota){ return '<div class="acoes"><button class="btn" data-a="continuar">' + esc(rotulo || 'Continuar') + '</button>' +
   '<div class="nota">' + esc(nota || 'Suas respostas são salvas a cada tela.') + '</div></div>'; }
 
@@ -275,7 +288,8 @@ function acoes(rotulo, nota){ return '<div class="acoes"><button class="btn" dat
 const TELAS = {
   main(){
     const ret = recuperar();
-    return '<div class="hero"><div class="top"><div class="logo">CNA <i>idiomas</i></div><div class="chipU">' + esc(CFG.nome) + '</div></div>' +
+    return '<div class="topo"><span class="marca">' + LOGO_CNA + '</span><div class="chipU" style="color:#fff">' + esc(CFG.nome) + '</div></div>' +
+      '<div class="hero">' +
       '<h1>Como está sendo sua experiência no CNA?</h1><p>Sua resposta ajuda a gente a melhorar as aulas e o atendimento.</p></div>' +
       '<div class="corpo" style="gap:18px">' +
       (ret ? '<div class="aviso">Você começou a pesquisa neste aparelho. <button class="link" data-a="retomar" style="padding:4px 0">Continuar de onde parei</button></div>' : '') +
@@ -356,7 +370,7 @@ const TELAS = {
         '<input id="usa_txt" type="text" maxlength="300" placeholder="Ex.: séries, jogos, trabalho" value="' + esc(r.usa_fora_texto || '') + '"><span class="falta-msg">Conte rapidinho onde.</span></div>';
     }
     if (parte === 1 && total > 1 && n > 1) h += '<div class="nota" style="text-align:left">Antes, as mesmas perguntas sobre ' + esc(S.alunos[n - 2].proprio ? 'as suas aulas' : 'as aulas de ' + S.alunos[n - 2].nome) + '.</div>';
-    return h + acoes() + '</div>';
+    return h + obs('obs_p' + parte, r['obs_p' + parte]) + acoes() + '</div>';
   },
 
   escola(){
@@ -364,7 +378,7 @@ const TELAS = {
     return cab('Parte 3 de 6', pct()) + '<div class="corpo"><div class="titulo"><h1>A escola e o material</h1></div>' +
       q('estrutura', 'Como você avalia a estrutura e a limpeza da escola?', escala('estrutura', p.estrutura), 'Sala, cadeiras, internet, ar condicionado') +
       q('recepcao', 'E o atendimento da recepção e da secretaria?', escala('recepcao', p.recepcao)) +
-      q('material', 'Como você avalia o material didático?', escala('material', p.material)) + acoes() + '</div>';
+      q('material', 'Como você avalia o material didático?', escala('material', p.material)) + obs('obs_escola', p.obs_escola) + acoes() + '</div>';
   },
 
   portal(){
@@ -372,7 +386,7 @@ const TELAS = {
     return cab('Parte 4 de 6', pct()) + '<div class="corpo"><div class="titulo"><h1>Portal, professor online e comunicação</h1></div>' +
       q('portal', 'Como você avalia o portal do aluno?', escala('portal', p.portal), 'O app CNA e o CNA Net contam como um só') +
       q('prof_online', 'Como você avalia o professor online para tirar dúvida?', escala('prof_online', p.prof_online, true)) +
-      q('comunicacao', 'Como você avalia a comunicação da escola com você?', escala('comunicacao', p.comunicacao), 'Aviso, recado, boletim, WhatsApp') + acoes() + '</div>';
+      q('comunicacao', 'Como você avalia a comunicação da escola com você?', escala('comunicacao', p.comunicacao), 'Aviso, recado, boletim, WhatsApp') + obs('obs_portal', p.obs_portal) + acoes() + '</div>';
   },
 
   nps(){
@@ -403,7 +417,7 @@ const TELAS = {
       h += q('cursos_turno', 'Qual turno funcionaria melhor?', '<div class="dica" style="margin-top:-6px">Pode marcar mais de um</div><div class="ops">' + TURNOS.map(([v, r]) =>
         '<button type="button" class="op" data-a="turno" data-v="' + v + '" aria-pressed="' + (p.cursos_turno || []).includes(v) + '">' + r + '</button>').join('') + '</div>');
     }
-    return h + '<div class="acoes"><button class="btn" data-a="continuar">Enviar respostas</button></div></div>';
+    return h + obs('obs_cursos', p.obs_cursos) + '<div class="acoes"><button class="btn" data-a="continuar">Enviar respostas</button></div></div>';
   },
 
   indica(){
@@ -423,7 +437,7 @@ const TELAS = {
 
   fim(){
     const detrator = S.nps != null && S.nps <= 6;
-    let h = '<div class="fim"><div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--blue)" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+    let h = '<div class="fim"><span class="marca">' + LOGO_CNA + '</span><div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--blue)" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
       '<h1 tabindex="-1">Obrigado por responder.</h1>';
     if (detrator && !S.anon) {
       h += '<p>Sua resposta mostra que algo não está do jeito que deveria. A coordenação quer entender o que aconteceu.</p>';
@@ -553,6 +567,7 @@ async function continuar(btn){
     const f = ids.filter(k => r[k] == null); if (m[2] === '2' && r.usa_fora === true && !r.usa_fora_texto) f.push('usa_fora_texto');
     if (!marcaFaltas(f)) return;
     const resp = {}; ids.forEach(k => resp[k] = r[k]); if (m[2] === '2' && r.usa_fora) resp.usa_fora_texto = r.usa_fora_texto;
+    const ob = document.getElementById('obs'); r['obs_p' + m[2]] = ob ? ob.value.trim() : ''; resp['obs_p' + m[2]] = r['obs_p' + m[2]];
     if (!await salvar({ avaliacoes: [{ token: a.token, respostas: resp }] }, btn)) return;
     return proxima();
   }
@@ -560,6 +575,7 @@ async function continuar(btn){
     const ids = t === 'escola' ? ['estrutura', 'recepcao', 'material'] : ['portal', 'prof_online', 'comunicacao'];
     if (!marcaFaltas(ids.filter(k => S.pessoa[k] == null))) return;
     const p = {}; ids.forEach(k => p[k] = S.pessoa[k]);
+    const ob = document.getElementById('obs'); p['obs_' + t] = S.pessoa['obs_' + t] = ob ? ob.value.trim() : '';
     if (!await salvar({ pessoa: p }, btn)) return; return proxima();
   }
   if (t === 'nps') {
@@ -571,7 +587,8 @@ async function continuar(btn){
     const p = S.pessoa; const sel = p.cursos_interesse || []; const f = [];
     const idEl = document.getElementById('idade'); if (idEl) p.cursos_idade = parseInt(idEl.value, 10) || null;
     if (!sel.length) f.push('cursos_interesse');
-    const env = { cursos_interesse: sel };
+    const ob = document.getElementById('obs'); S.pessoa.obs_cursos = ob ? ob.value.trim() : '';
+    const env = { cursos_interesse: sel, obs_cursos: S.pessoa.obs_cursos };
     if (sel.length && !sel.includes('nenhum')) {
       if (!p.cursos_para_quem) f.push('cursos_para_quem');
       const filho = p.cursos_para_quem === 'filho' || p.cursos_para_quem === 'ambos';
@@ -664,6 +681,7 @@ app.addEventListener('click', e => {
 
 app.addEventListener('input', e => {
   const el = e.target; el.classList.remove('erro');
+  if (el.dataset.obs) { const m = /^aula-(\d+)-[12]$/.exec(S.tela); if (m) (S.av[S.alunos[+m[1] - 1].token] || {})[el.dataset.obs] = el.value; else S.pessoa[el.dataset.obs] = el.value; }
   if (el.id === 'wa' || (el.dataset.k === 'whatsapp')) { const p = el.selectionStart === el.value.length; el.value = fmtWa(el.value); if (p) el.selectionStart = el.selectionEnd = el.value.length; }
   if (el.id === 'cpf' || el.id === 'cpf2') el.value = fmtCpf(el.value);
   if (el.dataset.ind != null) { S.ind[+el.dataset.ind][el.dataset.k] = el.value.trim(); }

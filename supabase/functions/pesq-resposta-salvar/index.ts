@@ -13,6 +13,7 @@ function limpaAluno(r: any): Record<string, unknown> {
   for (const k of ["aulas", "professor", "evolucao"]) if (ESC(r[k])) o[k] = r[k];
   for (const k of ["fala_idioma", "usa_fora"]) if (typeof r[k] === "boolean") o[k] = r[k];
   if (r.usa_fora === true && TXT(r.usa_fora_texto, 300)) o.usa_fora_texto = TXT(r.usa_fora_texto, 300);
+  for (const k of ["obs_p1", "obs_p2"]) if (typeof r[k] === "string") o[k] = TXT(r[k], 1000);
   return o;
 }
 
@@ -22,6 +23,7 @@ function limpaPessoa(r: any): Record<string, unknown> {
   for (const k of ["estrutura", "recepcao", "material", "portal", "comunicacao"]) if (ESC(r[k])) o[k] = r[k];
   if (ESC(r.prof_online) || r.prof_online === "nunca") o.prof_online = r.prof_online;
   if (typeof r.comentario === "string") o.comentario = TXT(r.comentario, 2000);
+  for (const k of ["obs_escola", "obs_portal", "obs_cursos"]) if (typeof r[k] === "string") o[k] = TXT(r[k], 1000);
   if (SUBSET(r.cursos_interesse, ["robotica", "coreano", "soft_skills", "nenhum"])) o.cursos_interesse = r.cursos_interesse;
   if (["mim", "filho", "ambos"].includes(r.cursos_para_quem)) o.cursos_para_quem = r.cursos_para_quem;
   if (Number.isInteger(r.cursos_idade) && r.cursos_idade >= 1 && r.cursos_idade <= 99) o.cursos_idade = r.cursos_idade;
