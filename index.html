@@ -148,29 +148,6 @@ input.erro,textarea.erro{border:2px solid var(--red);background:var(--pastelRed)
 .fechar{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;margin-right:-10px}
 .load{flex-grow:1;display:flex;align-items:center;justify-content:center;padding:40px;color:var(--gray);font-size:15px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:12px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
-/* Desktop: cartão mais largo, nota de 0 a 10 numa linha, botões maiores. */
-@media (min-width:720px){
-  #app{max-width:680px;min-height:calc(100dvh - 64px);margin:32px auto}
-  .hero{padding:40px 48px 36px}
-  .hero h1{font-size:32px}
-  .bar{padding:16px 48px}
-  .corpo{padding:32px 48px 36px;gap:28px}
-  .titulo h1{font-size:28px}
-  .esc{gap:10px}
-  .esc button{height:76px}
-  .esc b{font-size:20px}
-  .esc span{font-size:12px}
-  .nps{grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
-  .nps button{height:60px;font-size:18px}
-  .acoes{flex-direction:row-reverse;align-items:center;flex-wrap:wrap}
-  .acoes .btn{width:auto;min-width:240px;padding:0 32px}
-  .acoes .btn2{width:auto;min-width:160px;padding:0 24px}
-  .acoes .nota{flex-basis:100%;text-align:right}
-  .fim{padding:72px 64px 48px}
-  .caixa,.fim .aviso{max-width:480px}
-  .ov{align-items:center}
-  .ov .folha{border-radius:18px;max-width:600px;max-height:86dvh;padding:22px 32px 32px}
-}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
