@@ -2,15 +2,684 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Pesquisa CNA</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E6143C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121419" media="(prefers-color-scheme: dark)">
+<title>Pesquisa de satisfação · CNA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#F7F7F9;color:#1A1A1A}
-p{font-size:16px;color:#5A5A5A}
+:root{
+  --red:#E6143C; --redDark:#A30E2A; --redSolid:#E6143C; --blue:#19408B; --blueSolid:#19408B;
+  --ink:#1A1A1A; --gray:#5A5A5A; --line:#E4E4E7; --lineStrong:#D4D4D8; --surface:#F7F7F9; --white:#FFFFFF;
+  --pastelRed:#FDECEF; --pastelBlue:#EAF0FA; --npsLow:#F3B7C3; --npsMid:#D4D4D8; --npsHigh:#AFC2E4;
+  --onSolid:#FFFFFF; --focus:#19408B; --hero:#E6143C; --heroChip:#A30E2A; --heroInk:#FFFFFF;
+  --display:Poppins,system-ui,sans-serif; --body:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface:#121419; --white:#1B1E25; --ink:#E9EAEE; --gray:#AEB3BD; --line:#2E333D; --lineStrong:#3A404B;
+    --blue:#7AA2F7; --blueSolid:#2F5FC4; --redSolid:#D41A42; --red:#FF6B86; --redDark:#FF8FA3;
+    --pastelBlue:#1C2944; --pastelRed:#3A1822; --npsLow:#6B2A3A; --npsMid:#3A404B; --npsHigh:#2F4A7A;
+    --focus:#7AA2F7; --hero:#D41A42; --heroChip:#8E0F2B;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--body);-webkit-text-size-adjust:100%}
+body{min-height:100dvh}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--white);display:flex;flex-direction:column}
+@media (min-width:520px){#app{min-height:calc(100dvh - 32px);margin:16px auto;border-radius:16px;overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,.08)}}
+h1{margin:0;font-family:var(--display);font-weight:600}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.hero{background:var(--hero);color:var(--heroInk);padding:28px 24px 26px;display:flex;flex-direction:column;gap:14px}
+.hero .top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.5px}
+.logo i{font-weight:500}
+.chipU{font-size:13px;font-weight:600;background:var(--heroChip);padding:5px 10px;border-radius:999px}
+.hero h1{font-size:26px;line-height:1.2}
+.hero p{font-size:15px;line-height:1.45}
+
+.bar{padding:14px 20px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;position:sticky;top:0;background:var(--white);z-index:2}
+.bar .row{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.voltar{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-left:-10px;background:none;border:0;border-radius:10px}
+.passo{font-size:13px;color:var(--gray);font-weight:600}
+.prog{height:6px;background:var(--line);border-radius:999px}
+.prog>div{height:6px;background:var(--redSolid);border-radius:999px;transition:width .3s}
+
+.corpo{flex-grow:1;padding:22px 20px 24px;display:flex;flex-direction:column;gap:24px}
+.titulo{display:flex;flex-direction:column;gap:8px}
+.titulo h1{font-size:24px;color:var(--blue);line-height:1.25}
+.titulo p{font-size:15px;color:var(--gray);line-height:1.45}
+.selo{align-self:flex-start;font-size:13px;font-weight:600;color:var(--blue);background:var(--pastelBlue);border-radius:999px;padding:5px 12px}
+
+.q{display:flex;flex-direction:column;gap:12px;border-radius:12px}
+.q .enun{font-size:17px;font-weight:600;line-height:1.35}
+.q .dica{font-size:13px;color:var(--gray);margin-top:-6px;line-height:1.4}
+.q.falta .enun{color:var(--red)}
+.q.falta .falta-msg{display:block}
+.falta-msg{display:none;font-size:13px;color:var(--red);font-weight:600}
+
+.esc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.esc button{height:64px;border-radius:10px;border:2px solid var(--line);background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px}
+.esc b{font-size:17px}
+.esc span{font-size:10px;line-height:1.1;text-align:center}
+.sn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sn button,.op{height:52px;border-radius:12px;border:2px solid var(--line);background:var(--white);font-weight:600;font-size:16px}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ops3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ops3 .op{font-size:15px}
+.nunca{height:48px;border-radius:12px;border:2px solid var(--line);background:var(--white);font-weight:600;font-size:15px;width:100%}
+.esc button[aria-pressed="true"],.sn button[aria-pressed="true"],.op[aria-pressed="true"],.nunca[aria-pressed="true"]{border-color:var(--blueSolid);background:var(--blueSolid);color:var(--onSolid)}
+
+.nps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nps button{height:56px;border-radius:12px;font:600 19px var(--display);border:2px solid var(--npsMid);background:var(--surface)}
+.nps button.lo{border-color:var(--npsLow);background:var(--pastelRed)}
+.nps button.hi{border-color:var(--npsHigh);background:var(--pastelBlue)}
+.nps button[aria-pressed="true"]{border-color:var(--blueSolid);background:var(--blueSolid);color:var(--onSolid)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--gray)}
+.legenda b{color:var(--ink)}
+
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo label,.campo .rot{font-size:17px;font-weight:600}
+.campo .aj{font-size:13px;color:var(--gray);line-height:1.45}
+input[type=tel],input[type=text],input[type=number],input[inputmode],textarea{width:100%;height:54px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font:400 18px var(--body);color:var(--ink);background:var(--white)}
+textarea{height:110px;padding:12px 14px;font-size:16px;resize:vertical}
+input.erro,textarea.erro{border:2px solid var(--red);background:var(--pastelRed)}
+
+.chk{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--white);text-align:left;width:100%;min-height:64px}
+.chk[aria-pressed="true"],.chk[aria-checked="true"]{border-color:var(--blueSolid);background:var(--pastelBlue)}
+.cx{width:22px;height:22px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--lineStrong);background:var(--white)}
+[aria-pressed="true"]>.cx,[aria-checked="true"]>.cx{background:var(--blueSolid);border-color:var(--blueSolid)}
+.cx svg{display:none}
+[aria-pressed="true"]>.cx svg,[aria-checked="true"]>.cx svg{display:block}
+.chk .t{display:flex;flex-direction:column;gap:2px}
+.chk .t b{font-size:16px;font-weight:600}
+.chk .t span{font-size:13px;color:var(--gray);line-height:1.35}
+
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--white);width:100%;text-align:left}
+.toggle .t{display:flex;flex-direction:column;gap:2px}
+.toggle .t b{font-size:15px;font-weight:600}
+.toggle .t span{font-size:13px;color:var(--gray)}
+.sw{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;flex-shrink:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle[aria-checked="true"] .sw{background:var(--blueSolid)}
+.toggle[aria-checked="true"] .sw::after{left:21px}
+
+.acoes{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.btn{height:54px;border-radius:12px;background:var(--redSolid);color:#fff;font:600 17px var(--display);border:0;width:100%}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn2{height:50px;border-radius:12px;background:var(--white);color:var(--ink);font:600 16px var(--body);border:2px solid var(--line);width:100%}
+.link{background:none;border:0;color:var(--blue);font-weight:600;font-size:15px;text-align:left;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.nota{font-size:12px;color:var(--gray);text-align:center;line-height:1.45}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;background:var(--pastelBlue);color:var(--ink)}
+.aviso.bad{background:var(--pastelRed)}
+
+.oferta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oferta div{border-radius:12px;background:var(--pastelBlue);padding:12px;display:flex;flex-direction:column;gap:4px}
+.oferta b{font:700 24px var(--display);color:var(--blue)}
+.oferta span{font-size:13px;line-height:1.35}
+.par{display:flex;flex-direction:column;gap:6px}
+.par .rot{font-size:13px;font-weight:600;color:var(--gray)}
+.par .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.par input{height:48px;font-size:16px}
+
+.fim{flex-grow:1;padding:48px 24px 32px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.ok{width:68px;height:68px;border-radius:50%;background:var(--pastelBlue);display:flex;align-items:center;justify-content:center}
+.fim h1{font-size:26px;color:var(--blue)}
+.fim p{font-size:16px;line-height:1.5;color:var(--gray)}
+.caixa{width:100%;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.caixa .tt{font-size:17px;font-weight:600}
+.caixa .tx{font-size:14px;color:var(--gray);line-height:1.45}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.ov .folha{background:var(--white);width:100%;max-width:480px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 22px 28px;display:flex;flex-direction:column;gap:14px}
+.folha .cab{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-18px;background:var(--white);padding:6px 0}
+.folha .cab b{font:600 19px var(--display);color:var(--blue)}
+.folha p,.folha li{font-size:14px;line-height:1.55}
+.folha ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.fechar{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;margin-right:-10px}
+.load{flex-grow:1;display:flex;align-items:center;justify-content:center;padding:40px;color:var(--gray);font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:12px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
-<p>Em breve.</p>
+<main id="app" aria-live="polite"><div class="load">Carregando a pesquisa...</div></main>
+<script>
+'use strict';
+// Configuração por unidade (multi-unidade sem if por nome). Endereço e telefone da unidade NÃO ficam aqui.
+const UNIDADES = {
+  taquara: { nome: 'Taquara', controlador: 'Instituto de Educação e Idiomas Taquara LTDA', email: 'taquara@cna.com.br' }
+};
+const UNIDADE_PADRAO = 'taquara';
+const API = 'https://gpnwmsnayrqjcmhqrtpx.supabase.co/functions/v1/';
+const CHAVE_LOCAL = 'cna-pesq-v1';
+const ESCALA = [[5,'Excelente'],[4,'Muito bom'],[3,'Bom'],[2,'Regular'],[1,'Ruim']];
+const CURSOS = [
+  ['robotica','Programação e robótica','Montar, programar e criar projetos'],
+  ['coreano','Coreano','Curso de idioma'],
+  ['soft_skills','Soft skills','Empreendedorismo, comunicação, gestão de projetos e finanças'],
+  ['nenhum','Nenhum','Pula para o envio']
+];
+const TURNOS = [['manha','Manhã'],['tarde','Tarde'],['noite','Noite'],['sabado','Sábado']];
+const SVG_OK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const SVG_VOLTAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const SVG_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+const qs = new URLSearchParams(location.search);
+const UN = UNIDADES[qs.get('u')] ? qs.get('u') : UNIDADE_PADRAO;
+const CFG = UNIDADES[UN];
+const app = document.getElementById('app');
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function digitos(s){ return String(s || '').replace(/\D/g, ''); }
+function waValido(s){ let d = digitos(s); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 && d.length <= 11; }
+function waMascara(s){ let d = digitos(s); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
+  return d.length < 10 ? s : '(' + d.slice(0,2) + ') ' + (d.length === 11 ? d[2] + ' ' : '') + '••••-•' + d.slice(-3); }
+function fmtWa(v){ const d = digitos(v).slice(0, 11); if (d.length <= 2) return d;
+  if (d.length <= 7) return '(' + d.slice(0,2) + ') ' + d.slice(2);
+  const n = d.length === 11; return '(' + d.slice(0,2) + ') ' + (n ? d[2] + ' ' + d.slice(3,7) : d.slice(2,6)) + '-' + d.slice(n ? 7 : 6); }
+function fmtCpf(v){ const d = digitos(v).slice(0, 11); return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2'); }
+function cpfOk(v){ const d = digitos(v); if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === +d[9] && dv(10) === +d[10]; }
+function idiomaTxt(i){ return String(i || 'inglês').toLowerCase(); }
+
+let toastT;
+function toast(msg){ let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+  t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3600); }
+
+const ERROS = {
+  muitas_tentativas: 'Muitas tentativas a partir desta conexão. Tente de novo daqui a uma hora.',
+  wa_invalido: 'Confira o número: DDD e celular, só números.',
+  cpf_invalido: 'Esse CPF não parece válido. Confira os números.',
+  sem_rodada: 'A pesquisa não está aberta agora.',
+  rodada_inativa: 'A pesquisa foi encerrada. Obrigado pelo interesse!',
+  nome_obrigatorio: 'Escreva seu nome para a escola saber quem indicou.'
+};
+
+// ---------------------------------------------------------------- estado
+let S = novoEstado();
+function novoEstado(){ return { tela: 'main', hist: [], wa: '', anon: false, rid: null, ses: null, achados: [], alunos: [], publico: null,
+  av: {}, pessoa: {}, nps: null, pedeRetorno: null, retomada: false, statusAnterior: null, cpfMsg: '', atualizarWa: true,
+  turmas: null, turmaNivel: null, turmaPublico: null, contatoUnidade: null, indicou: 0 }; }
+function guardar(){ try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(S)); } catch (e) {} }
+function recuperar(){ try { const s = JSON.parse(localStorage.getItem(CHAVE_LOCAL) || 'null'); if (s && s.rid && s.ses && s.tela !== 'fim') return s; } catch (e) {} return null; }
+function limparLocal(){ try { localStorage.removeItem(CHAVE_LOCAL); } catch (e) {} }
+
+async function api(fn, body){
+  let r;
+  try {
+    r = await fetch(API + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  } catch (e) { throw { erro: 'rede' }; }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw { erro: j.erro || 'erro', status: r.status };
+  return j;
+}
+function falhou(e){
+  if (e && e.erro === 'sessao_invalida') {
+    limparLocal(); const wa = S.wa; S = novoEstado(); S.wa = wa;
+    render(); toast('Sua sessão terminou (talvez a pesquisa tenha sido aberta em outro aparelho). Toque em Começar para continuar.');
+    return;
+  }
+  toast(e && e.erro === 'rede' ? 'Sem conexão. Confira a internet e tente de novo.' : (ERROS[e && e.erro] || 'Não foi possível salvar agora. Tente de novo.'));
+}
+
+// Sequência de telas depois da confirmação dos alunos.
+function sequencia(){
+  const seq = [];
+  S.alunos.forEach((a, i) => { seq.push('aula-' + (i + 1) + '-1', 'aula-' + (i + 1) + '-2'); });
+  seq.push('escola', 'portal', 'nps', 'cursos');
+  return seq;
+}
+function ir(tela, semHist){ if (!semHist && S.tela !== tela) S.hist.push(S.tela); S.tela = tela; guardar(); render(); window.scrollTo(0, 0);
+  const h = app.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+function voltar(){ const t = S.hist.pop(); if (t) { S.tela = t; guardar(); render(); window.scrollTo(0, 0); } }
+function proxima(){ const seq = sequencia(); const i = seq.indexOf(S.tela);
+  if (i >= 0 && i < seq.length - 1) return ir(seq[i + 1]);
+  ir(S.nps >= 8 ? 'indica' : 'fim'); }
+
+// ---------------------------------------------------------------- componentes
+function cab(rotulo, pct){
+  return '<div class="bar"><div class="row"><button class="voltar" data-a="voltar" aria-label="Voltar">' + SVG_VOLTAR + '</button>' +
+    '<div class="passo">' + esc(rotulo) + '</div><div style="width:34px"></div></div>' +
+    (pct == null ? '' : '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div style="width:' + pct + '%"></div></div>') + '</div>';
+}
+function pct(){ const seq = sequencia(); const i = seq.indexOf(S.tela); return Math.max(4, Math.round(((i < 0 ? seq.length : i) + 1) / (seq.length + 1) * 100)); }
+function escala(id, valor, extraNunca){
+  let h = '<div class="esc" role="group">' + ESCALA.map(([v, r]) =>
+    '<button type="button" data-q="' + id + '" data-v="' + v + '" aria-pressed="' + (valor === v) + '"><b>' + v + '</b><span>' + r + '</span></button>').join('') + '</div>';
+  if (extraNunca) h += '<button type="button" class="nunca" data-q="' + id + '" data-v="nunca" aria-pressed="' + (valor === 'nunca') + '">Nunca usei</button>';
+  return h;
+}
+function simNao(id, valor){
+  return '<div class="sn" role="group"><button type="button" data-q="' + id + '" data-v="true" aria-pressed="' + (valor === true) + '">Sim</button>' +
+    '<button type="button" data-q="' + id + '" data-v="false" aria-pressed="' + (valor === false) + '">Não</button></div>';
+}
+function q(id, enun, controle, dica){
+  return '<div class="q" id="q-' + id + '"><div class="enun" id="e-' + id + '">' + esc(enun) + '</div>' + (dica ? '<div class="dica">' + esc(dica) + '</div>' : '') +
+    controle + '<span class="falta-msg">Responda esta pergunta.</span></div>';
+}
+function acoes(rotulo, nota){ return '<div class="acoes"><button class="btn" data-a="continuar">' + esc(rotulo || 'Continuar') + '</button>' +
+  '<div class="nota">' + esc(nota || 'Suas respostas são salvas a cada tela.') + '</div></div>'; }
+
+// ---------------------------------------------------------------- telas
+const TELAS = {
+  main(){
+    const ret = recuperar();
+    return '<div class="hero"><div class="top"><div class="logo">CNA <i>idiomas</i></div><div class="chipU">' + esc(CFG.nome) + '</div></div>' +
+      '<h1>Como está sendo sua experiência no CNA?</h1><p>Sua resposta ajuda a gente a melhorar as aulas e o atendimento.</p></div>' +
+      '<div class="corpo" style="gap:18px">' +
+      (ret ? '<div class="aviso">Você começou a pesquisa neste aparelho. <button class="link" data-a="retomar" style="padding:4px 0">Continuar de onde parei</button></div>' : '') +
+      '<div class="campo"><label for="wa">Qual é o seu WhatsApp?</label>' +
+      '<input id="wa" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(21) 9 0000-0000" value="' + esc(S.wa) + '">' +
+      '<div class="aj">Use o número que a escola tem no cadastro. Com ele a gente encontra a turma sem você precisar escolher.</div></div>' +
+      '<button type="button" class="toggle" role="switch" data-a="anon" aria-checked="' + S.anon + '"><span class="t"><b>Responder sem me identificar</b>' +
+      '<span>Seu número só serve para achar a turma</span></span><span class="sw" aria-hidden="true"></span></button>' +
+      (S.anon ? '<div class="aviso">Sem identificação, a escola não consegue dar retorno a você sobre o que responder.</div>' : '') +
+      '<div class="acoes"><button class="btn" data-a="comecar">Começar</button>' +
+      '<div class="nota">Ao continuar, você concorda com o uso das respostas para melhorar a escola. <button class="link" data-a="lgpd" style="padding:2px 0;font-size:12px">Como usamos seus dados</button></div></div></div>';
+  },
+
+  confirma(){
+    const um = S.achados.length === 1;
+    return cab('', null) + '<div class="corpo"><div class="titulo"><h1>Encontramos seu cadastro</h1><p>' +
+      (um ? 'Confira se é o aluno certo. Você vai avaliar a aula e o professor, e as outras perguntas aparecem depois.'
+          : 'Você vai avaliar a aula e o professor de cada aluno abaixo. As outras perguntas aparecem uma vez só.') + '</p></div>' +
+      (S.retomada && S.statusAnterior === 'concluida' ? '<div class="aviso">Você já respondeu nesta rodada. Se responder de novo, a nova resposta substitui a anterior.</div>' : '') +
+      '<div style="display:flex;flex-direction:column;gap:10px">' + S.achados.map((a, i) =>
+        '<button type="button" class="chk" role="checkbox" data-a="marca" data-i="' + i + '" aria-checked="' + !!a.sel + '"><span class="cx">' + SVG_OK + '</span>' +
+        '<span class="t"><b>' + esc(a.proprio ? a.nome + ' (você)' : a.nome) + '</b><span>' + esc(a.estagio) + (a.formato === 'conecta' ? ' · CNA Conecta' : '') + '</span></span></button>').join('') + '</div>' +
+      '<div class="aj" style="font-size:13px;color:var(--gray);line-height:1.45">Aparecem todos os alunos ligados ao seu número ou CPF: os filhos e você, se também estuda aqui.</div>' +
+      (S.addCpf ? '<div class="campo"><label for="cpf2">CPF do responsável ou do aluno</label><input id="cpf2" inputmode="numeric" placeholder="000.000.000-00" value="' + esc(S.cpf2 || '') + '">' +
+        '<button class="btn2" data-a="addcpf">Buscar</button>' + (S.cpfMsg ? '<div class="aviso bad">' + esc(S.cpfMsg) + '</div>' : '') + '</div>'
+        : '<button class="link" data-a="abrecpf">Falta alguém? Adicionar outro aluno pelo CPF</button>') +
+      acoes('Continuar', ' ') + '</div>';
+  },
+
+  naoachou(){
+    return cab('', null) + '<div class="corpo"><div class="titulo"><h1>Não achamos esse número</h1>' +
+      '<p>Talvez o cadastro esteja com um telefone antigo. Informe um CPF para encontrarmos o aluno.</p></div>' +
+      '<div class="campo"><label for="cpf">CPF do responsável ou do aluno</label><input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="' + esc(S.cpf || '') + '">' +
+      '<div class="aj">Serve só para localizar o cadastro. O CPF não fica guardado na pesquisa.</div></div>' +
+      (S.cpfMsg ? '<div class="aviso bad">' + esc(S.cpfMsg) + '</div>' : '') +
+      '<button type="button" class="chk" role="checkbox" data-a="atualizawa" aria-checked="' + S.atualizarWa + '"><span class="cx">' + SVG_OK + '</span>' +
+      '<span class="t"><b>Atualizar meu WhatsApp no cadastro</b><span>A escola vai trocar o número antigo por ' + esc(waMascara(S.wa)) + '.</span></span></button>' +
+      '<button class="link" data-a="semcpf">Não tenho o CPF agora. Escolher a turma</button>' +
+      '<div class="acoes"><button class="btn" data-a="buscacpf">Buscar cadastro</button></div></div>';
+  },
+
+  turma(){
+    if (!S.turmas) return cab('', null) + '<div class="load">Carregando as turmas...</div>';
+    const niveis = [...new Set(S.turmas.map(t => t.nivel || 'Outros'))].sort((a, b) => a.localeCompare(b, 'pt'));
+    let h = cab('', null) + '<div class="corpo"><div class="titulo"><h1>Escolha a turma</h1><p>Sem o cadastro, escolha o curso e depois o dia e o horário das aulas.</p></div>' +
+      q('tp', 'Quem está respondendo?', '<div class="ops">' +
+        '<button type="button" class="op" data-q="tp" data-v="responsavel" aria-pressed="' + (S.turmaPublico === 'responsavel') + '">Responsável</button>' +
+        '<button type="button" class="op" data-q="tp" data-v="aluno" aria-pressed="' + (S.turmaPublico === 'aluno') + '">Aluno</button></div>') +
+      '<div class="campo"><label for="nivel">Curso</label><select id="nivel" style="height:54px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:400 17px var(--body);background:var(--white);color:var(--ink)">' +
+      '<option value="">Escolha o curso</option>' + niveis.map(n => '<option' + (S.turmaNivel === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>';
+    if (S.turmaNivel) {
+      const ts = S.turmas.filter(t => (t.nivel || 'Outros') === S.turmaNivel);
+      h += '<div class="q" id="q-tt"><div class="enun">Dia e horário</div><div style="display:flex;flex-direction:column;gap:8px">' + ts.map(t =>
+        '<button type="button" class="chk" role="radio" data-a="pickturma" data-tok="' + esc(t.token) + '" aria-checked="' + (S.turmaTok === t.token) + '" style="min-height:56px">' +
+        '<span class="cx" style="border-radius:50%">' + SVG_OK + '</span><span class="t"><b>' + esc(t.periodo || '') + '</b><span>' + esc(t.estagio || '') + '</span></span></button>').join('') +
+        '</div><span class="falta-msg">Escolha a turma.</span></div>';
+    }
+    return h + '<div class="aviso">Sua resposta vale do mesmo jeito. Ela só fica marcada como não conferida no cadastro.</div>' + acoes('Continuar', ' ') + '</div>';
+  },
+
+  aula(n, parte){
+    const a = S.alunos[n - 1]; const r = S.av[a.token] || (S.av[a.token] = {});
+    const total = S.alunos.length; const outro = !a.proprio; const nome = a.semNome ? null : a.nome;
+    const de = nome ? 'de ' + nome : 'do seu filho';
+    const selo = (outro ? 'Sobre ' + (nome || 'o aluno') : 'Sobre você') + (a.estagio ? ' · ' + String(a.estagio).toUpperCase() : '');
+    const rot = total > 1 ? 'Aluno ' + n + ' de ' + total + ' · parte ' + parte + ' de 6' : 'Parte ' + parte + ' de 6';
+    let h = cab(rot, pct()) + '<div class="corpo"><div class="titulo"><div class="selo">' + esc(selo) + '</div><h1>' +
+      (parte === 1 ? 'A aula e o professor' : 'O aprendizado') + '</h1></div>';
+    if (parte === 1) {
+      h += q('aulas', outro ? 'Como você avalia as aulas ' + de + ' neste semestre?' : 'Como você avalia suas aulas neste semestre?', escala('aulas', r.aulas)) +
+        q('professor', outro ? 'Como você avalia o desempenho do professor ' + de + '?' : 'Como você avalia o desempenho do seu professor?', escala('professor', r.professor)) +
+        q('fala_idioma', 'O professor fala ' + idiomaTxt(a.idioma) + ' durante toda a aula?', simNao('fala_idioma', r.fala_idioma));
+    } else {
+      h += q('evolucao', outro ? 'Como você vê a evolução ' + de + ' desde que começou?' : 'Como você vê sua evolução desde que começou?', escala('evolucao', r.evolucao)) +
+        q('usa_fora', outro ? (nome ? nome + ' usa' : 'Seu filho usa') + ' o idioma fora da escola?' : 'Você usa o idioma fora da escola?', simNao('usa_fora', r.usa_fora),
+          outro ? 'Jogo, vídeo, viagem, conversa em casa' : 'Trabalho, viagem, série, conversa');
+      if (r.usa_fora === true) h += '<div class="campo q" id="q-usa_fora_texto"><label for="usa_txt" class="rot" style="font-size:15px">Onde ou como?</label>' +
+        '<input id="usa_txt" type="text" maxlength="300" placeholder="Ex.: séries, jogos, trabalho" value="' + esc(r.usa_fora_texto || '') + '"><span class="falta-msg">Conte rapidinho onde.</span></div>';
+    }
+    if (parte === 1 && total > 1 && n > 1) h += '<div class="nota" style="text-align:left">Antes, as mesmas perguntas sobre ' + esc(S.alunos[n - 2].proprio ? 'as suas aulas' : 'as aulas de ' + S.alunos[n - 2].nome) + '.</div>';
+    return h + acoes() + '</div>';
+  },
+
+  escola(){
+    const p = S.pessoa;
+    return cab('Parte 3 de 6', pct()) + '<div class="corpo"><div class="titulo"><h1>A escola e o material</h1></div>' +
+      q('estrutura', 'Como você avalia a estrutura e a limpeza da escola?', escala('estrutura', p.estrutura), 'Sala, cadeiras, internet, ar condicionado') +
+      q('recepcao', 'E o atendimento da recepção e da secretaria?', escala('recepcao', p.recepcao)) +
+      q('material', 'Como você avalia o material didático?', escala('material', p.material)) + acoes() + '</div>';
+  },
+
+  portal(){
+    const p = S.pessoa;
+    return cab('Parte 4 de 6', pct()) + '<div class="corpo"><div class="titulo"><h1>Portal, professor online e comunicação</h1></div>' +
+      q('portal', 'Como você avalia o portal do aluno?', escala('portal', p.portal), 'O app CNA e o CNA Net contam como um só') +
+      q('prof_online', 'Como você avalia o professor online para tirar dúvida?', escala('prof_online', p.prof_online, true)) +
+      q('comunicacao', 'Como você avalia a comunicação da escola com você?', escala('comunicacao', p.comunicacao), 'Aviso, recado, boletim, WhatsApp') + acoes() + '</div>';
+  },
+
+  nps(){
+    const resp = S.publico === 'responsavel';
+    const notas = [0,1,2,3,4,5,6,7,8,9,10].map(v => '<button type="button" data-q="nps" data-v="' + v + '" class="' + (v <= 6 ? 'lo' : v >= 9 ? 'hi' : '') +
+      '" aria-pressed="' + (S.nps === v) + '" aria-label="Nota ' + v + '">' + v + '</button>').join('');
+    return cab('Parte 5 de 6', pct()) + '<div class="corpo"><div class="titulo"><h1>Recomendação</h1></div>' +
+      q('nps', 'De 0 a 10, o quanto você indicaria o CNA ' + (resp ? 'para outro pai ou mãe?' : 'para um amigo?'),
+        '<div class="nps" role="group">' + notas + '</div><div class="legenda"><span><b>0 a 6</b> não indicaria</span><span><b>7 e 8</b> talvez</span><span><b>9 e 10</b> com certeza</span></div>') +
+      '<div class="campo"><label for="com">Quer deixar algum comentário, elogio ou sugestão? <span style="font-weight:400;color:var(--gray)">(opcional)</span></label>' +
+      '<textarea id="com" maxlength="2000" placeholder="Escreva aqui, se quiser">' + esc(S.pessoa.comentario || '') + '</textarea></div>' + acoes() + '</div>';
+  },
+
+  cursos(){
+    const p = S.pessoa; const sel = p.cursos_interesse || []; const nenhum = sel.includes('nenhum');
+    const filho = p.cursos_para_quem === 'filho' || p.cursos_para_quem === 'ambos';
+    let h = cab('Parte 6 de 6', pct()) + '<div class="corpo"><div class="titulo"><h1>Novos cursos</h1>' +
+      '<p>Estamos estudando trazer novos cursos para a escola. Queremos saber o que faz sentido para você.</p></div>' +
+      '<div class="q" id="q-cursos_interesse"><div class="enun">Quais desses cursos você teria interesse em fazer no CNA?</div><div class="dica">Pode marcar mais de um</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px">' + CURSOS.map(([v, n, s]) =>
+        '<button type="button" class="chk" role="checkbox" data-a="curso" data-v="' + v + '" aria-checked="' + sel.includes(v) + '"><span class="cx">' + SVG_OK + '</span>' +
+        '<span class="t"><b>' + esc(n) + '</b><span>' + esc(s) + '</span></span></button>').join('') + '</div><span class="falta-msg">Marque pelo menos uma opção.</span></div>';
+    if (sel.length && !nenhum) {
+      h += q('cursos_para_quem', 'Para quem seria?', '<div class="ops3">' + [['mim','Para mim'],['filho','Meu filho'],['ambos','Os dois']].map(([v, r]) =>
+        '<button type="button" class="op" data-q="cursos_para_quem" data-v="' + v + '" aria-pressed="' + (p.cursos_para_quem === v) + '">' + r + '</button>').join('') + '</div>');
+      if (filho) h += '<div class="campo q" id="q-cursos_idade"><label for="idade">Qual a idade do seu filho?</label>' +
+        '<input id="idade" type="number" inputmode="numeric" min="1" max="99" value="' + esc(p.cursos_idade || '') + '" style="max-width:140px"><span class="falta-msg">Informe a idade.</span></div>';
+      h += q('cursos_turno', 'Qual turno funcionaria melhor?', '<div class="dica" style="margin-top:-6px">Pode marcar mais de um</div><div class="ops">' + TURNOS.map(([v, r]) =>
+        '<button type="button" class="op" data-a="turno" data-v="' + v + '" aria-pressed="' + (p.cursos_turno || []).includes(v) + '">' + r + '</button>').join('') + '</div>');
+    }
+    return h + '<div class="acoes"><button class="btn" data-a="continuar">Enviar respostas</button></div></div>';
+  },
+
+  indica(){
+    const campos = S.ind || (S.ind = [0,1,2,3,4].map(() => ({ nome: '', whatsapp: '' })));
+    return '<div class="corpo" style="padding-top:28px"><div class="titulo"><div class="selo">Só para quem deu nota 8 a 10</div>' +
+      '<h1>Que bom que você gosta do CNA! Indique quem você conhece.</h1></div>' +
+      '<div class="oferta"><div><b>10%</b><span>de desconto na próxima parcela para cada indicação que fizer matrícula</span></div>' +
+      '<div><b>100%</b><span>a cada 5 matrículas, a próxima parcela sai de graça</span></div></div>' +
+      (S.anon ? '<div class="campo"><label for="meunome" style="font-size:15px">Seu nome</label><input id="meunome" type="text" maxlength="120" autocomplete="name" value="' + esc(S.meuNome || '') + '">' +
+        '<div class="aj">Sua avaliação continua anônima. O nome só serve para a escola saber quem indicou.</div></div>' : '') +
+      campos.map((c, i) => '<div class="par"><div class="rot">Indicação ' + (i + 1) + '</div><div class="g">' +
+        '<input aria-label="Nome da indicação ' + (i + 1) + '" data-ind="' + i + '" data-k="nome" type="text" maxlength="120" placeholder="Nome" value="' + esc(c.nome) + '">' +
+        '<input aria-label="WhatsApp da indicação ' + (i + 1) + '" data-ind="' + i + '" data-k="whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp" value="' + esc(c.whatsapp) + '"></div></div>').join('') +
+      '<div class="nota" style="text-align:left">Avise quem você indicar: a escola vai entrar em contato pelo WhatsApp, dizendo que foi você. <button class="link" data-a="regras" style="padding:2px 0;font-size:12px">Regras da indicação</button></div>' +
+      '<div class="acoes"><button class="btn" data-a="indicar">Enviar indicações</button><button class="btn2" data-a="pularind">Agora não</button></div></div>';
+  },
+
+  fim(){
+    const detrator = S.nps != null && S.nps <= 6;
+    let h = '<div class="fim"><div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--blue)" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+      '<h1 tabindex="-1">Obrigado por responder.</h1>';
+    if (detrator && !S.anon) {
+      h += '<p>Sua resposta mostra que algo não está do jeito que deveria. A coordenação quer entender o que aconteceu.</p>';
+      if (S.pedeRetorno == null) h += '<div class="caixa"><div class="tt">Quer que a escola fale com você?</div><div class="tx">Vamos usar o WhatsApp que você informou no início: ' + esc(waMascara(S.wa)) + '</div>' +
+        '<button class="btn" data-a="retorno" data-v="1">Sim, quero um retorno</button><button class="btn2" data-a="retorno" data-v="0">Agora não</button></div>';
+      else h += '<div class="aviso" style="width:100%">' + (S.pedeRetorno ? 'Combinado. A escola vai falar com você pelo WhatsApp.' : 'Tudo bem. Se mudar de ideia, fale com a secretaria.') + '</div>';
+    } else if (detrator && S.anon) {
+      h += '<p>Sua resposta mostra que algo não está do jeito que deveria. Se quiser conversar, a coordenação está à disposição' +
+        (S.contatoUnidade ? ' pelo WhatsApp <b>' + esc(S.contatoUnidade) + '</b>.' : ' na secretaria da escola.') + '</p>';
+    } else {
+      h += '<p>Sua opinião ajuda a escola a melhorar as aulas e o atendimento.</p>';
+      if (S.indicou) h += '<div class="aviso" style="width:100%">Recebemos ' + S.indicou + (S.indicou === 1 ? ' indicação' : ' indicações') + '. Obrigado!</div>';
+    }
+    return h + '<div class="nota">Pode fechar esta página. Se abrir o link de novo, sua resposta é atualizada, não duplicada.</div></div>';
+  }
+};
+
+function render(){
+  const t = S.tela; let h;
+  const m = /^aula-(\d+)-([12])$/.exec(t);
+  if (m) h = TELAS.aula(+m[1], +m[2]); else h = (TELAS[t] || TELAS.main)();
+  app.innerHTML = h;
+  if (t === 'turma' && !S.turmas) carregaTurmas();
+}
+
+// ---------------------------------------------------------------- folhas (LGPD e regras)
+function folha(titulo, html){
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', titulo);
+  ov.innerHTML = '<div class="folha"><div class="cab"><b>' + esc(titulo) + '</b><button class="fechar" aria-label="Fechar">' + SVG_X + '</button></div>' + html +
+    '<button class="btn" data-fecha>Entendi</button></div>';
+  const fecha = () => { ov.remove(); document.removeEventListener('keydown', k); };
+  const k = e => { if (e.key === 'Escape') fecha(); };
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.fechar,[data-fecha]')) fecha(); });
+  document.addEventListener('keydown', k); document.body.appendChild(ov); ov.querySelector('.fechar').focus();
+}
+function lgpd(){
+  folha('Como usamos seus dados',
+    '<p><b>Quem é responsável pelos dados.</b> ' + esc(CFG.controlador) + ' (CNA ' + esc(CFG.nome) + ').</p>' +
+    '<p><b>O que coletamos.</b> Suas respostas, se você é aluno ou responsável e a turma. Também o seu WhatsApp, que usamos para encontrar o cadastro do aluno, e, se você quiser, a idade do seu filho. Se o número não estiver no cadastro, pedimos um CPF só para localizar o aluno: ele não fica guardado na pesquisa.</p>' +
+    '<p><b>Para que usamos.</b> Para melhorar as aulas e o atendimento, para falar com você quando você pedir um retorno e para planejar novos cursos. Não usamos para venda nem para propaganda.</p>' +
+    '<p><b>Base legal.</b> Seu consentimento, dado ao continuar a pesquisa (LGPD, art. 7º, I). A idade do seu filho só é tratada com o seu consentimento como responsável e no interesse dele (art. 14).</p>' +
+    '<p><b>Resposta anônima.</b> Se você escolher responder sem se identificar, seu nome e seu WhatsApp não ficam ligados às respostas. Guardamos só um código que não pode ser revertido no seu número, para evitar respostas duplicadas.</p>' +
+    '<p><b>Quem vê.</b> Apenas a direção e a coordenação pedagógica da escola. Os dados ficam em servidor com acesso controlado e não são compartilhados com terceiros.</p>' +
+    '<p><b>Por quanto tempo.</b> Pelo tempo necessário para comparar as pesquisas ao longo dos semestres. Depois disso, os dados que identificam você são apagados.</p>' +
+    '<p><b>Seus direitos.</b> Você pode pedir para ver, corrigir ou apagar seus dados e retirar seu consentimento a qualquer momento, pelo e-mail <a href="mailto:' + esc(CFG.email) + '">' + esc(CFG.email) + '</a>.</p>');
+}
+function regras(){
+  folha('Regras da indicação', '<ol>' +
+    '<li>Para cada pessoa que você indicar e que fizer matrícula no CNA ' + esc(CFG.nome) + ', você ganha <b>10% de desconto na próxima parcela</b>.</li>' +
+    '<li>A cada <b>5 matrículas</b>, a 5ª vale <b>100% de desconto na próxima parcela</b>, no lugar dos 10%. Depois disso a contagem recomeça.</li>' +
+    '<li>O desconto entra sempre na próxima parcela. Se mais de uma indicação se matricular no mesmo período, os descontos somam na próxima parcela, até 100%.</li>' +
+    '<li>A matrícula conta quando é confirmada pela escola.</li>' +
+    '<li>Vale para quem ainda não é aluno do CNA ' + esc(CFG.nome) + '. Se duas pessoas indicarem a mesma pessoa, vale a primeira indicação.</li>' +
+    '<li>A promoção não tem prazo e vale enquanto estiver ativa. Se ela for encerrada, as indicações já feitas continuam valendo.</li>' +
+    '<li>Ao indicar, avise a pessoa: a escola vai entrar em contato pelo WhatsApp, dizendo que foi você.</li></ol>');
+}
+
+// ---------------------------------------------------------------- ações
+function trava(btn, txt){ if (!btn) return () => {}; const o = btn.textContent; btn.disabled = true; btn.textContent = txt || 'Salvando...'; return () => { btn.disabled = false; btn.textContent = o; }; }
+
+async function comecar(btn){
+  const el = document.getElementById('wa'); S.wa = el.value.trim();
+  if (!waValido(S.wa)) { el.classList.add('erro'); el.focus(); toast('Informe seu WhatsApp com DDD.'); return; }
+  const solta = trava(btn, 'Procurando...');
+  try {
+    const r = await api('pesq-identificar', { acao: 'wa', unidade: UN, wa: S.wa, anonimo: S.anon });
+    const wa = S.wa, anon = S.anon; S = novoEstado(); S.wa = wa; S.anon = anon;
+    S.rid = r.resposta_id; S.ses = r.sessao; S.retomada = r.retomada; S.statusAnterior = r.status;
+    S.achados = (r.alunos || []).map(a => Object.assign(a, { sel: true }));
+    ir(S.achados.length ? 'confirma' : 'naoachou');
+  } catch (e) { solta(); falhou(e); }
+}
+
+async function buscaCpf(btn, campoId, adicionar){
+  const el = document.getElementById(campoId); const v = el.value;
+  if (!cpfOk(v)) { el.classList.add('erro'); S.cpfMsg = 'Esse CPF não parece válido. Confira os números.'; if (adicionar) S.cpf2 = v; else S.cpf = v; render(); return; }
+  const solta = trava(btn, 'Buscando...');
+  try {
+    const r = await api('pesq-identificar', { acao: 'cpf', resposta_id: S.rid, sessao: S.ses, cpf: v, atualizar_wa: !adicionar && S.atualizarWa, wa: S.wa });
+    S.cpfMsg = '';
+    if (!r.alunos.length) { S.cpfMsg = 'Não achamos cadastro com esse CPF. Confira os números ou escolha a turma.'; if (adicionar) S.cpf2 = v; else S.cpf = v; solta(); render(); return; }
+    const ja = new Set(S.achados.map(a => a.turma + '|' + a.nome));
+    r.alunos.forEach(a => { if (!ja.has(a.turma + '|' + a.nome)) S.achados.push(Object.assign(a, { sel: true })); });
+    S.addCpf = false; S.cpf2 = '';
+    if (adicionar) { guardar(); render(); toast('Aluno adicionado.'); } else ir('confirma');
+  } catch (e) { solta(); falhou(e); }
+}
+
+async function carregaTurmas(){
+  try { const r = await api('pesq-identificar', { acao: 'turmas', resposta_id: S.rid, sessao: S.ses }); S.turmas = r.turmas; guardar(); render(); }
+  catch (e) { falhou(e); }
+}
+
+function marcaFaltas(ids){
+  document.querySelectorAll('.q.falta').forEach(x => x.classList.remove('falta'));
+  ids.forEach(id => { const el = document.getElementById('q-' + id); if (el) el.classList.add('falta'); });
+  if (ids.length) { const el = document.getElementById('q-' + ids[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Responda todas as perguntas para continuar.'); }
+  return ids.length === 0;
+}
+
+async function salvar(payload, btn){
+  const solta = trava(btn);
+  try { const r = await api('pesq-resposta-salvar', Object.assign({ resposta_id: S.rid, sessao: S.ses, tela: S.tela }, payload)); solta(); return r; }
+  catch (e) { solta(); falhou(e); return null; }
+}
+
+async function continuar(btn){
+  const t = S.tela; const m = /^aula-(\d+)-([12])$/.exec(t);
+  if (t === 'confirma') {
+    const sel = S.achados.filter(a => a.sel);
+    if (!sel.length) { toast('Marque pelo menos um aluno.'); return; }
+    if (!await salvar({ alunos: sel.map(a => a.token), wa: S.anon ? undefined : S.wa }, btn)) return;
+    S.alunos = sel; S.publico = sel.some(a => !a.proprio) ? 'responsavel' : 'aluno'; return proxima_inicio();
+  }
+  if (t === 'turma') {
+    const f = []; if (!S.turmaPublico) f.push('tp'); if (!S.turmaTok) f.push('tt');
+    if (!marcaFaltas(f)) return;
+    if (!await salvar({ alunos: [S.turmaTok], publico: S.turmaPublico, wa: S.anon ? undefined : S.wa }, btn)) return;
+    const tt = S.turmas.find(x => x.token === S.turmaTok) || {};
+    S.alunos = [{ token: S.turmaTok, nome: '', semNome: true, estagio: tt.estagio, idioma: tt.idioma, proprio: S.turmaPublico === 'aluno' }];
+    S.publico = S.turmaPublico; return proxima_inicio();
+  }
+  if (m) {
+    const a = S.alunos[+m[1] - 1]; const r = S.av[a.token] || (S.av[a.token] = {});
+    if (m[2] === '2' && r.usa_fora === true) { const el = document.getElementById('usa_txt'); r.usa_fora_texto = el ? el.value.trim() : ''; }
+    const ids = m[2] === '1' ? ['aulas', 'professor', 'fala_idioma'] : ['evolucao', 'usa_fora'];
+    const f = ids.filter(k => r[k] == null); if (m[2] === '2' && r.usa_fora === true && !r.usa_fora_texto) f.push('usa_fora_texto');
+    if (!marcaFaltas(f)) return;
+    const resp = {}; ids.forEach(k => resp[k] = r[k]); if (m[2] === '2' && r.usa_fora) resp.usa_fora_texto = r.usa_fora_texto;
+    if (!await salvar({ avaliacoes: [{ token: a.token, respostas: resp }] }, btn)) return;
+    return proxima();
+  }
+  if (t === 'escola' || t === 'portal') {
+    const ids = t === 'escola' ? ['estrutura', 'recepcao', 'material'] : ['portal', 'prof_online', 'comunicacao'];
+    if (!marcaFaltas(ids.filter(k => S.pessoa[k] == null))) return;
+    const p = {}; ids.forEach(k => p[k] = S.pessoa[k]);
+    if (!await salvar({ pessoa: p }, btn)) return; return proxima();
+  }
+  if (t === 'nps') {
+    S.pessoa.comentario = document.getElementById('com').value.trim();
+    if (!marcaFaltas(S.nps == null ? ['nps'] : [])) return;
+    if (!await salvar({ nps: S.nps, pessoa: { comentario: S.pessoa.comentario } }, btn)) return; return proxima();
+  }
+  if (t === 'cursos') {
+    const p = S.pessoa; const sel = p.cursos_interesse || []; const f = [];
+    const idEl = document.getElementById('idade'); if (idEl) p.cursos_idade = parseInt(idEl.value, 10) || null;
+    if (!sel.length) f.push('cursos_interesse');
+    const env = { cursos_interesse: sel };
+    if (sel.length && !sel.includes('nenhum')) {
+      if (!p.cursos_para_quem) f.push('cursos_para_quem');
+      const filho = p.cursos_para_quem === 'filho' || p.cursos_para_quem === 'ambos';
+      if (filho && !(p.cursos_idade >= 1 && p.cursos_idade <= 99)) f.push('cursos_idade');
+      if (!(p.cursos_turno || []).length) f.push('cursos_turno');
+      Object.assign(env, { cursos_para_quem: p.cursos_para_quem, cursos_turno: p.cursos_turno || [] });
+      if (filho) env.cursos_idade = p.cursos_idade;
+    }
+    if (!marcaFaltas(f)) return;
+    const r = await salvar({ pessoa: env, concluir: true, wa: S.anon ? undefined : S.wa }, btn); if (!r) return;
+    S.contatoUnidade = r.contato_unidade || null;
+    if (S.nps >= 8) return ir('indica');
+    guardar(); limparLocal(); return ir('fim');
+  }
+}
+function proxima_inicio(){ S.hist = []; ir(sequencia()[0]); }
+
+async function indicar(btn){
+  const campos = S.ind || []; const ok = []; let erro = false;
+  campos.forEach((c, i) => {
+    const nEl = app.querySelector('[data-ind="' + i + '"][data-k="nome"]'), wEl = app.querySelector('[data-ind="' + i + '"][data-k="whatsapp"]');
+    nEl.classList.remove('erro'); wEl.classList.remove('erro');
+    if (!c.nome && !c.whatsapp) return;
+    if (!c.nome) { nEl.classList.add('erro'); erro = true; }
+    if (!waValido(c.whatsapp)) { wEl.classList.add('erro'); erro = true; }
+    if (c.nome && waValido(c.whatsapp)) ok.push(c);
+  });
+  if (erro) { toast('Confira nome e WhatsApp das indicações marcadas.'); return; }
+  if (!ok.length) { toast('Preencha ao menos uma indicação, ou toque em Agora não.'); return; }
+  if (S.anon) { const el = document.getElementById('meunome'); S.meuNome = el.value.trim(); if (!S.meuNome) { el.classList.add('erro'); el.focus(); toast(ERROS.nome_obrigatorio); return; } }
+  const solta = trava(btn, 'Enviando...');
+  try {
+    const r = await api('pesq-indicacao-criar', { resposta_id: S.rid, sessao: S.ses, wa: S.wa, nome: S.meuNome,
+      aluno_token: S.anon ? undefined : (S.alunos[0] || {}).token, indicados: ok });
+    S.indicou = r.n || 0; limparLocal(); ir('fim');
+  } catch (e) { solta(); falhou(e); }
+}
+
+async function retorno(v, btn){
+  const solta = trava(btn);
+  try { await api('pesq-resposta-salvar', { resposta_id: S.rid, sessao: S.ses, tela: 'fim', pede_retorno: v, wa: S.wa }); S.pedeRetorno = v; render(); }
+  catch (e) { solta(); falhou(e); }
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a, qid = b.dataset.q;
+  if (qid) { // respostas de escala, sim/não, nps, opções
+    let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : v === 'nunca' || isNaN(+v) ? v : +v;
+    const m = /^aula-(\d+)-([12])$/.exec(S.tela);
+    if (m) { const al = S.alunos[+m[1] - 1]; (S.av[al.token] || (S.av[al.token] = {}))[qid] = v; if (qid === 'usa_fora') { guardar(); return render(); } }
+    else if (qid === 'nps') { S.nps = v; S.pessoa.comentario = (document.getElementById('com') || {}).value || S.pessoa.comentario; }
+    else if (qid === 'tp') S.turmaPublico = v;
+    else S.pessoa[qid] = v;
+    b.parentElement.querySelectorAll('[data-q="' + qid + '"]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (qid === 'prof_online') app.querySelectorAll('[data-q="prof_online"]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const box = b.closest('.q'); if (box) box.classList.remove('falta');
+    if (qid === 'cursos_para_quem') { const id = document.getElementById('idade'); if (id) S.pessoa.cursos_idade = parseInt(id.value, 10) || null; render(); }
+    guardar(); return;
+  }
+  switch (a) {
+    case 'voltar': return voltar();
+    case 'anon': S.anon = !S.anon; S.wa = (document.getElementById('wa') || {}).value || S.wa; return render();
+    case 'lgpd': return lgpd();
+    case 'regras': return regras();
+    case 'comecar': return comecar(b);
+    case 'retomar': { const r = recuperar(); if (r) { S = r; render(); } return; }
+    case 'marca': { const x = S.achados[+b.dataset.i]; x.sel = !x.sel; b.setAttribute('aria-checked', x.sel); guardar(); return; }
+    case 'abrecpf': S.addCpf = true; S.cpfMsg = ''; render(); document.getElementById('cpf2').focus(); return;
+    case 'addcpf': return buscaCpf(b, 'cpf2', true);
+    case 'buscacpf': return buscaCpf(b, 'cpf', false);
+    case 'atualizawa': S.atualizarWa = !S.atualizarWa; b.setAttribute('aria-checked', S.atualizarWa); return;
+    case 'semcpf': S.cpfMsg = ''; return ir('turma');
+    case 'pickturma': S.turmaTok = b.dataset.tok; app.querySelectorAll('[data-a="pickturma"]').forEach(x => x.setAttribute('aria-checked', x === b)); b.closest('.q').classList.remove('falta'); guardar(); return;
+    case 'curso': {
+      const v = b.dataset.v; let sel = S.pessoa.cursos_interesse || [];
+      if (v === 'nenhum') sel = sel.includes('nenhum') ? [] : ['nenhum'];
+      else { sel = sel.filter(x => x !== 'nenhum'); sel = sel.includes(v) ? sel.filter(x => x !== v) : sel.concat(v); }
+      S.pessoa.cursos_interesse = sel; const id = document.getElementById('idade'); if (id) S.pessoa.cursos_idade = parseInt(id.value, 10) || null;
+      guardar(); return render();
+    }
+    case 'turno': { const v = b.dataset.v; let t = S.pessoa.cursos_turno || []; t = t.includes(v) ? t.filter(x => x !== v) : t.concat(v); S.pessoa.cursos_turno = t;
+      b.setAttribute('aria-pressed', t.includes(v)); b.closest('.q').classList.remove('falta'); guardar(); return; }
+    case 'continuar': return continuar(b);
+    case 'indicar': return indicar(b);
+    case 'pularind': limparLocal(); return ir('fim');
+    case 'retorno': return retorno(b.dataset.v === '1', b);
+  }
+});
+
+app.addEventListener('input', e => {
+  const el = e.target; el.classList.remove('erro');
+  if (el.id === 'wa' || (el.dataset.k === 'whatsapp')) { const p = el.selectionStart === el.value.length; el.value = fmtWa(el.value); if (p) el.selectionStart = el.selectionEnd = el.value.length; }
+  if (el.id === 'cpf' || el.id === 'cpf2') el.value = fmtCpf(el.value);
+  if (el.dataset.ind != null) { S.ind[+el.dataset.ind][el.dataset.k] = el.value.trim(); }
+  if (el.id === 'nivel') { S.turmaNivel = el.value || null; S.turmaTok = null; render(); }
+  if (el.id === 'usa_txt') { const m = /^aula-(\d+)-2$/.exec(S.tela); if (m) { S.av[S.alunos[+m[1] - 1].token].usa_fora_texto = el.value; el.closest('.q').classList.remove('falta'); } }
+});
+app.addEventListener('change', e => { if (e.target.id === 'nivel') { S.turmaNivel = e.target.value || null; S.turmaTok = null; render(); } });
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  if (e.target.id === 'wa') comecar(app.querySelector('[data-a="comecar"]'));
+  else if (e.target.id === 'cpf') buscaCpf(app.querySelector('[data-a="buscacpf"]'), 'cpf', false);
+  else if (e.target.id === 'cpf2') buscaCpf(app.querySelector('[data-a="addcpf"]'), 'cpf2', true);
+});
+
+render();
+</script>
 </body>
 </html>
