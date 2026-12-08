@@ -1,7 +1,7 @@
 // pesq-base-importar · importa a base da rodada (só admin).
 // Autorização: header x-pesq-ticket (ticket de uso único criado por admin no banco)
 //              ou x-crm-token (sessão do CRM com nível total no módulo pesquisa).
-// Corpo: {rodada_id, linhas:[{aluno_nome, responsavel_nome, turma_codigo, periodo, segmento, nivel,
+// Corpo: {rodada_id, acrescentar?: true (não apaga a base atual), linhas:[{aluno_nome, responsavel_nome, turma_codigo, periodo, segmento, nivel,
 //         estagio, professor, formato, idioma, idade, wa:{aluno,resp_pedag,resp_fin}, cpf:{aluno,resp_pedag,resp_fin}}]}
 // Telefone e CPF chegam em claro pela conexão, viram HMAC aqui e são descartados. Nunca vão para o banco.
 import { corpo, cpfLimpo, db, ErroPublico, hashCpf, hashWa, json, rpc, servir, sha256, waChave } from "../_pesq/comum.ts";
@@ -42,6 +42,6 @@ servir(async (req) => {
       menor: idade == null ? true : idade < 18, idade, chaves,
     });
   }
-  const r = await rpc<any>("pesq_srv_base_importar", { p_rodada: rodada, p_linhas: out });
+  const r = await rpc<any>("pesq_srv_base_importar", { p_rodada: rodada, p_linhas: out, p_acrescentar: b.acrescentar === true });
   return json(req, { ok: true, ...r });
 });
