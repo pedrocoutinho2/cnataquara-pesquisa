@@ -325,15 +325,19 @@ const TELAS = {
   },
 
   naoachou(){
-    return cab('', null) + '<div class="corpo"><div class="titulo"><h1>Não achamos esse número</h1>' +
-      '<p>Talvez o cadastro esteja com um telefone antigo. Informe um CPF para encontrarmos o aluno.</p></div>' +
-      '<div class="campo"><label for="cpf">CPF do responsável ou do aluno</label><input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="' + esc(S.cpf || '') + '">' +
-      '<div class="aj">Serve só para localizar o cadastro. O CPF não fica guardado na pesquisa.</div></div>' +
-      (S.cpfMsg ? '<div class="aviso bad">' + esc(S.cpfMsg) + '</div>' : '') +
-      '<button type="button" class="chk" role="checkbox" data-a="atualizawa" aria-checked="' + S.atualizarWa + '"><span class="cx">' + SVG_OK + '</span>' +
-      '<span class="t"><b>Atualizar meu WhatsApp no cadastro</b><span>A escola vai trocar o número antigo por ' + esc(waMascara(S.wa)) + '.</span></span></button>' +
-      '<div class="acoes"><button class="btn" data-a="buscacpf">Buscar cadastro</button>' +
-      '<button class="btn2" data-a="semcpf">Não tenho o CPF agora: escolher a turma</button></div></div>';
+    const cpf = S.cpfAberto || !!S.cpfMsg;
+    return cab('', null) + '<div class="corpo"><div class="titulo"><h1>Esse número não está no nosso cadastro</h1>' +
+      '<p>Sem problema, você responde do mesmo jeito. Só escolha a turma do aluno.</p></div>' +
+      '<div class="acoes"><button class="btn" data-a="semcpf">Escolher a turma</button>' +
+      (cpf ? '<div style="display:flex;flex-direction:column;gap:14px;padding-top:10px">' +
+        '<div class="campo"><label for="cpf">CPF do responsável ou do aluno</label><input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="' + esc(S.cpf || '') + '">' +
+        '<div class="aj">Serve só para localizar o cadastro. O CPF não fica guardado na pesquisa.</div></div>' +
+        (S.cpfMsg ? '<div class="aviso bad">' + esc(S.cpfMsg) + '</div>' : '') +
+        '<button type="button" class="chk" role="checkbox" data-a="atualizawa" aria-checked="' + S.atualizarWa + '"><span class="cx">' + SVG_OK + '</span>' +
+        '<span class="t"><b>Atualizar meu WhatsApp no cadastro</b><span>A escola vai trocar o número antigo por ' + esc(waMascara(S.wa)) + '.</span></span></button>' +
+        '<button class="btn2" data-a="buscacpf">Buscar cadastro</button></div>'
+        : '<button class="link" data-a="prefirocpf" aria-expanded="false" style="text-align:center">Prefiro buscar pelo CPF</button>') +
+      '</div></div>';
   },
 
   turma(){
@@ -512,7 +516,8 @@ async function comecar(btn){
     const wa = S.wa, anon = S.anon; S = novoEstado(); S.wa = wa; S.anon = anon;
     S.rid = r.resposta_id; S.ses = r.sessao; S.retomada = r.retomada; S.statusAnterior = r.status;
     S.achados = (r.alunos || []).map(a => Object.assign(a, { sel: true }));
-    ir(S.achados.length ? 'confirma' : 'naoachou');
+    // anônimo sem cadastro vai direto para a turma (sem CPF nem atualizar WhatsApp)
+    ir(S.achados.length ? 'confirma' : (S.anon ? 'turma' : 'naoachou'));
   } catch (e) { solta(); falhou(e); }
 }
 
@@ -667,6 +672,7 @@ app.addEventListener('click', e => {
     case 'buscacpf': return buscaCpf(b, 'cpf', false);
     case 'atualizawa': S.atualizarWa = !S.atualizarWa; b.setAttribute('aria-checked', S.atualizarWa); return;
     case 'semcpf': S.cpfMsg = ''; return ir('turma');
+    case 'prefirocpf': S.cpfAberto = true; guardar(); render(); document.getElementById('cpf').focus(); return;
     case 'pickturma': S.turmaTok = b.dataset.tok; app.querySelectorAll('[data-a="pickturma"]').forEach(x => x.setAttribute('aria-checked', x === b)); b.closest('.q').classList.remove('falta'); guardar(); return;
     case 'curso': {
       const v = b.dataset.v; let sel = S.pessoa.cursos_interesse || [];
