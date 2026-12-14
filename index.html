@@ -249,7 +249,12 @@ function sequencia(){
   seq.push('escola', 'portal', 'nps', 'cursos');
   return seq;
 }
+// 14/12/2026: entrar em naoachou ou confirma já grava a tela, para o painel saber onde a pessoa parou
+// (antes só gravava no Continuar e quem desistia aqui aparecia como main). Falha aqui não incomoda a pessoa.
+const TELAS_MARCA = ['naoachou', 'confirma'];
+function marcaTela(t){ if (!S.rid || !S.ses) return; api('pesq-resposta-salvar', { resposta_id: S.rid, sessao: S.ses, tela: t }).catch(() => {}); }
 function ir(tela, semHist){ if (!semHist && S.tela !== tela) S.hist.push(S.tela); S.tela = tela; guardar(); render(); window.scrollTo(0, 0);
+  if (TELAS_MARCA.includes(tela)) marcaTela(tela);
   const h = app.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
 function voltar(){ const t = S.hist.pop(); if (t) { S.tela = t; guardar(); render(); window.scrollTo(0, 0); } }
 function proxima(){ const seq = sequencia(); const i = seq.indexOf(S.tela);
@@ -327,8 +332,8 @@ const TELAS = {
       (S.cpfMsg ? '<div class="aviso bad">' + esc(S.cpfMsg) + '</div>' : '') +
       '<button type="button" class="chk" role="checkbox" data-a="atualizawa" aria-checked="' + S.atualizarWa + '"><span class="cx">' + SVG_OK + '</span>' +
       '<span class="t"><b>Atualizar meu WhatsApp no cadastro</b><span>A escola vai trocar o número antigo por ' + esc(waMascara(S.wa)) + '.</span></span></button>' +
-      '<button class="link" data-a="semcpf">Não tenho o CPF agora. Escolher a turma</button>' +
-      '<div class="acoes"><button class="btn" data-a="buscacpf">Buscar cadastro</button></div></div>';
+      '<div class="acoes"><button class="btn" data-a="buscacpf">Buscar cadastro</button>' +
+      '<button class="btn2" data-a="semcpf">Não tenho o CPF agora: escolher a turma</button></div></div>';
   },
 
   turma(){

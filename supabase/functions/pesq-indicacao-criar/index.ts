@@ -1,6 +1,7 @@
 // pesq-indicacao-criar · indicações de quem deu nota 8 a 10.
 // {resposta_id, sessao, wa, nome?, aluno_token?, indicados:[{nome, whatsapp}] (até 5)}
 // A sessão só autoriza; a indicação NÃO guarda ligação com a resposta (anônimo continua anônimo).
+// v3 (14/12/2026): grava se quem indica é aluno ou responsável (publico da resposta), pedido do Pedro.
 import { corpo, ErroPublico, ipHash, json, rpc, servir, sha256, tokenLer, waChave } from "../_pesq/comum.ts";
 
 servir(async (req) => {
@@ -27,6 +28,7 @@ servir(async (req) => {
   const r = await rpc<any>("pesq_srv_indicar", {
     p_rodada: s.rodada_id, p_indicante_base: base, p_indicante_nome: nome,
     p_indicante_wa: String(b.wa).slice(0, 30), p_indicados: lista,
+    p_indicante_publico: s.publico === "aluno" || s.publico === "responsavel" ? s.publico : null,
   });
   return json(req, { ok: true, n: r.n });
 });
