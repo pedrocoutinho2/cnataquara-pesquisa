@@ -5,6 +5,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 export const ORIGENS = [
   "https://pesquisa.cnataquara.com.br",
+  "https://app.cnaqueimados.com.br",
+  "https://app.cnajardimamerica.com.br",
   "http://localhost:8000",
   "http://127.0.0.1:8000",
 ];
